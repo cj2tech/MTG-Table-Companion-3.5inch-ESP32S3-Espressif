@@ -638,9 +638,7 @@ bool foodTypesChanged = false;
 constexpr const char *TOKEN_PARTITION = "tokenstore";
 bool storageReady = false;
 bool migratingStorage = false;
-#ifdef CYD_35
 TFT_eSPI display;
-#endif
 // The art box is composed off screen (art, shading, then the controls) and sent in one go, so
 // redrawing it does not flicker.
 TFT_eSprite artCanvas(&display);

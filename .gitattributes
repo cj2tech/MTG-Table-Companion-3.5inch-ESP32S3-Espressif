@@ -1,0 +1,4 @@
+# Normalise line endings: store LF in the repository, let each platform
+# check out its native ending. This stops whole-file CRLF/LF churn from
+# mixed Windows/Linux editors.
+* text=auto

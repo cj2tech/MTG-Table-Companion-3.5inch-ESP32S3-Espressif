@@ -519,6 +519,8 @@ With **SAVE DOODLES TO** set to `FLASH`, saved doodles are separate LittleFS fil
 
 ## Credits
 
+**Repository:** [jknpj/MTG-Table-Companion-ESP32-CYD](https://github.com/jknpj/MTG-Table-Companion-ESP32-CYD) (formerly *cyd-mtg-token-tracker*).
+
 Catalog data and image references come from [Scryfall](https://scryfall.com/) and [MTGJSON](https://mtgjson.com/). The firmware uses [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI), [XPT2046_Touchscreen](https://github.com/PaulStoffregen/XPT2046_Touchscreen), and [JPEGDEC](https://github.com/bitbank2/JPEGDEC).
 
 Magic: The Gathering and its card artwork belong to Wizards of the Coast and their respective rights holders. This is an unofficial fan project, not affiliated with or endorsed by Wizards of the Coast. Downloaded artwork is not distributed in this repository.

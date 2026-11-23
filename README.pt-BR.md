@@ -519,6 +519,8 @@ Com **SAVE DOODLES TO** em `FLASH`, os desenhos salvos sao arquivos LittleFS sep
 
 ## Creditos
 
+**Repositorio:** [jknpj/MTG-Table-Companion-ESP32-CYD](https://github.com/jknpj/MTG-Table-Companion-ESP32-CYD) (antigo *cyd-mtg-token-tracker*).
+
 Os dados do catalogo e as referencias das imagens vem do [Scryfall](https://scryfall.com/) e do [MTGJSON](https://mtgjson.com/). O firmware usa [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI), [XPT2046_Touchscreen](https://github.com/PaulStoffregen/XPT2046_Touchscreen) e [JPEGDEC](https://github.com/bitbank2/JPEGDEC).
 
 Magic: The Gathering e as artes das cartas pertencem a Wizards of the Coast e aos respectivos detentores dos direitos. Este e um projeto de fa, nao oficial, sem afiliacao ou endosso da Wizards of the Coast. As artes baixadas nao sao distribuidas neste repositorio.

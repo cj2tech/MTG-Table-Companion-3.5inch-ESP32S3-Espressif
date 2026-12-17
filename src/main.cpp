@@ -2,10 +2,13 @@
 #include <JPEGDEC.h>
 #include <LittleFS.h>
 #include <Preferences.h>
-#include <SD.h>
+#include <SD_MMC.h>
+#include <Wire.h>
+#include "drivers/lcd_st77922.h"
+#include "drivers/touch_st77922.h"
+#define SD SD_MMC
 #include <SPI.h>
 #include <TFT_eSPI.h>
-#include <XPT2046_Touchscreen.h>
 #include <nvs_flash.h>
 #include <esp_system.h>
 
@@ -101,7 +104,7 @@ constexpr uint32_t SAVE_DELAY_MS = 1500;
 // The backlight runs from LEDC so its brightness can be changed. TFT_eSPI must not touch this pin,
 // so TFT_BL is not defined in platformio.ini.
 #ifdef CYD_35
-constexpr uint8_t BACKLIGHT_PIN = 27;
+constexpr uint8_t BACKLIGHT_PIN = 41;
 #else
 constexpr uint8_t BACKLIGHT_PIN = 21;
 #endif
@@ -638,23 +641,27 @@ bool foodTypesChanged = false;
 constexpr const char *TOKEN_PARTITION = "tokenstore";
 bool storageReady = false;
 bool migratingStorage = false;
-TFT_eSPI display;
-// The art box is composed off screen (art, shading, then the controls) and sent in one go, so
-// redrawing it does not flicker.
+TFT_eSPI tftBase;
+TFT_eSprite display(&tftBase);  // the whole screen, kept in PSRAM and sent by flushScreen()
 TFT_eSprite artCanvas(&display);
-#ifdef CYD_35
-SPIClass &touchSpi = TFT_eSPI::getSPIinstance();
-// The microSD slot has its own VSPI pins; it must not borrow the display/touch bus.
-SPIClass sdSpi(VSPI);
-#else
-SPIClass touchSpi(VSPI);
-SPIClass &sdSpi = touchSpi;
-#endif
-#ifdef CYD_35
-XPT2046_Touchscreen touch(TOUCH_CS_PIN);
-#else
-XPT2046_Touchscreen touch(TOUCH_CS_PIN, TOUCH_IRQ_PIN);
-#endif
+struct TS_Point {
+  int16_t x, y, z;
+  TS_Point(int16_t px = 0, int16_t py = 0, int16_t pz = 0) : x(px), y(py), z(pz) {}
+};
+struct CapTouch {
+  TS_Point last = {0, 0, 0};
+  uint32_t seenAt = 0;
+  bool touched() {
+    int16_t x, y;
+    if (touch_read(&x, &y)) {
+      last = {x, y, 1};
+      seenAt = millis();
+      return true;
+    }
+    return seenAt && millis() - seenAt < 40;  // ride out a missed reading mid-press
+  }
+  TS_Point getPoint() { touched(); return last; }
+} touch;
 Preferences prefs;
 
 void resetDisplayViewport() {
@@ -671,81 +678,23 @@ void setDisplayViewport(int x, int y, int width, int height, bool vpDatum = fals
   display.setViewport(x + APP_OFFSET_X, y + APP_OFFSET_Y, width, height, vpDatum);
 }
 
+bool screenFlipped = false;
 void presentDisplay(bool force = false) {
-  (void)force;
+  static uint16_t *out = static_cast<uint16_t *>(ps_malloc(320 * 480 * 2));
+  static uint32_t shown = 0;
+  const uint16_t *in = static_cast<const uint16_t *>(display.getPointer());
+  if (!in || !out) return;
+  uint32_t hash = 2166136261u ^ screenFlipped;
+  for (int i = 0; i < 320 * 480; ++i) hash = (hash ^ in[i]) * 16777619u;
+  if (hash == shown && !force) return;
+  shown = hash;
+  // Sprites hold byte-swapped colors. Flipped means a 180 degree turn, done here.
+  for (int i = 0; i < 320 * 480; ++i) out[screenFlipped ? 320 * 480 - 1 - i : i] = __builtin_bswap16(in[i]);
+  lcd_draw(0, 0, 319, 479, out, 320);
 }
-
-#ifdef CYD_35
-// The ILI9488 takes 18-bit color, which TFT_eSPI sends one pixel at a time with a wait between every
-// byte: far too slow for animation. This converts a rectangle of a sprite and sends it in bulk.
-constexpr int PUSH_BUFFER_PIXELS = 1280;
-// The SPI driver reads its data a 32-bit word at a time.
-alignas(4) uint8_t pushBuffer[PUSH_BUFFER_PIXELS * 3];
-
-void pushSpriteRect(TFT_eSprite &sprite, int x, int y, int sx, int sy, int w, int h) {
-  if (w <= 0 || h <= 0) return;
-  const int depth = sprite.getColorDepth();
-  const uint8_t *data = static_cast<const uint8_t *>(sprite.getPointer());
-  if (!data || (depth != 16 && depth != 8)) {
-    sprite.pushSprite(x, y, sx, sy, w, h);
-    return;
-  }
-  const int stride = sprite.width();
-  SPIClass &bus = TFT_eSPI::getSPIinstance();
-  display.startWrite();
-  display.setAddrWindow(x, y, w, h);
-  const int rowsPerChunk = max(1, PUSH_BUFFER_PIXELS / w);
-  for (int row = 0; row < h; row += rowsPerChunk) {
-    const int rows = min(rowsPerChunk, h - row);
-    uint8_t *out = pushBuffer;
-    for (int r = 0; r < rows; ++r) {
-      const int offset = (sy + row + r) * stride + sx;
-      if (depth == 16) {
-        const uint16_t *in = reinterpret_cast<const uint16_t *>(data) + offset;
-        for (int i = 0; i < w; ++i) {
-          // The sprite keeps its colors byte-swapped.
-          const uint16_t color = __builtin_bswap16(in[i]);
-          *out++ = (color >> 8) & 0xF8;
-          *out++ = (color >> 3) & 0xFC;
-          *out++ = (color << 3) & 0xF8;
-        }
-      } else {
-        // RRRGGGBB, with each channel's top bits repeated to fill 8 bits.
-        const uint8_t *in = data + offset;
-        for (int i = 0; i < w; ++i) {
-          const uint8_t c = in[i];
-          const uint8_t red = c & 0xE0, green = (c << 3) & 0xE0, blue = (c << 6) & 0xC0;
-          *out++ = red | (red >> 3) | (red >> 6);
-          *out++ = green | (green >> 3) | (green >> 6);
-          *out++ = blue | (blue >> 2) | (blue >> 4) | (blue >> 6);
-        }
-      }
-    }
-    bus.writeBytes(pushBuffer, out - pushBuffer);
-  }
-  display.endWrite();
-}
-
-// Sends one row of RGB565 colors, in display order rather than byte-swapped, in a single write.
-// The caller has opened a window with setAddrWindow inside startWrite.
-void pushColorRow(const uint16_t *line, int w) {
-  uint8_t *out = pushBuffer;
-  for (int i = 0; i < w; ++i) {
-    const uint16_t color = line[i];
-    *out++ = (color >> 8) & 0xF8;
-    *out++ = (color >> 3) & 0xFC;
-    *out++ = (color << 3) & 0xF8;
-  }
-  TFT_eSPI::getSPIinstance().writeBytes(pushBuffer, out - pushBuffer);
-}
-#endif
 
 void drawSpriteToDisplay(TFT_eSprite &sprite, int x, int y) {
-#ifdef CYD_35
-  pushSpriteRect(sprite, x, y, 0, 0, sprite.width(), sprite.height());
-#else
-  sprite.pushSprite(x, y);
-#endif
+  sprite.pushToSprite(&display, x + display.getViewportX(), y + display.getViewportY());
 }
 
 size_t selectedToken = 0;
@@ -1156,13 +1105,24 @@ void applyLayout() {
   if (!artCanvas.createSprite(G.artW, G.artH)) Serial.println("no memory for the art sprite");
 }
 
+#if ESP_ARDUINO_VERSION_MAJOR < 3
+// Core 2.x drives LEDC by channel rather than by pin.
+void ledcAttach(uint8_t pin, uint32_t freq, uint8_t bits) {
+  ledcSetup(7, freq, bits);
+  ledcAttachPin(pin, 7);
+}
+#define BACKLIGHT_TARGET 7
+#else
+#define BACKLIGHT_TARGET BACKLIGHT_PIN
+#endif
+
 void applyBacklight() {
-  ledcWrite(BACKLIGHT_PIN, screenOn ? BRIGHTNESS_DUTY[config.brightness - 1] : 0);
+  ledcWrite(BACKLIGHT_TARGET, screenOn ? BRIGHTNESS_DUTY[config.brightness - 1] : 0);
 }
 
 void applyRotation() {
-  display.setRotation(config.flipped ? 2 : 0);
-  resetDisplayViewport();
+  screenFlipped = config.flipped;
+  resetDisplayViewport();  // the flip happens in presentDisplay() and mapTouch()
 }
 
 void writeRegister(uint8_t reg, const uint8_t *params, uint8_t count) {
@@ -1172,24 +1132,7 @@ void writeRegister(uint8_t reg, const uint8_t *params, uint8_t count) {
 
 // Programs the panel's gamma on top of the controller's init. Every register a profile touches is written
 // each time, so switching profiles ends up as if the board had booted with it.
-void applyGamma() {
-#ifdef CYD_35
-  display.invertDisplay(false);
-#else
-  const GammaProfile &profile = GAMMA_PROFILES[config.gammaMode];
-  display.invertDisplay(!profile.normallyBlack);
-  // Display function control: the init's values, with the REV bit (0x80) telling the glass type.
-  const uint8_t function[] = {0x08, static_cast<uint8_t>(profile.normallyBlack ? 0x02 : 0x82), 0x27};
-  writeRegister(REG_DFUNCTR, function, sizeof(function));
-  writeRegister(REG_GAMMA_POS, profile.positive, profile.length);
-  writeRegister(REG_GAMMA_NEG, profile.negative, profile.length);
-  const uint8_t other[] = {GAMMA_CURVE_OTHER};
-  const uint8_t curve[] = {GAMMA_CURVE};
-  writeRegister(REG_GAMMASET, other, sizeof(other));
-  delay(GAMMA_SETTLE_MS);
-  writeRegister(REG_GAMMASET, curve, sizeof(curve));
-#endif
-}
+void applyGamma() {}  // the gamma tables are for other panels
 
 // Tone curves for the 5-6-5 bit color channels, rebuilt when the level changes.
 uint8_t toneRed[32];
@@ -1745,22 +1688,7 @@ SdArt sdArt = SdArt::NoCard;
 char *sdArtistText = nullptr;
 const char *sdArtists[CATALOG_COUNT] = {};
 
-void useSdPins(bool sd) {
-#ifdef CYD_35
-  static bool started = false;
-  if (sd && !started) {
-    sdSpi.begin(SD_SCLK_PIN, SD_MISO_PIN, SD_MOSI_PIN, SD_CS_PIN);
-    started = true;
-  }
-#else
-  touchSpi.end();
-  if (sd) {
-    touchSpi.begin(SD_SCLK_PIN, SD_MISO_PIN, SD_MOSI_PIN, SD_CS_PIN);
-  } else {
-    touchSpi.begin(TOUCH_SCLK_PIN, TOUCH_MISO_PIN, TOUCH_MOSI_PIN, TOUCH_CS_PIN);
-  }
-#endif
-}
+void useSdPins(bool) {}
 
 // Reads a whole file from the card into a new, zero-terminated buffer for free(); nullptr if it is missing.
 uint8_t *readSdFile(const char *path, size_t &size) {
@@ -1788,7 +1716,7 @@ void initSdArt() {
   sdArtistText = nullptr;
   for (const char *&artist : sdArtists) artist = nullptr;
   useSdPins(true);
-  const bool mounted = SD.begin(SD_CS_PIN, sdSpi, SD_FREQUENCY);
+  const bool mounted = (SD_MMC.setPins(5, 4, 6, 7, 2, 3), SD_MMC.begin());
   useSdPins(false);
   if (!mounted) {
     Serial.println("SD art: no card");
@@ -3697,22 +3625,13 @@ void panelPill(TFT_eSprite &panel, const String &text, int x, int y, int font, u
 
 // Copies the panel onto the screen, turned toward the seat's player.
 void pushSeat(TFT_eSprite &panel, const tabletop::Seat &seat, const uint16_t *palette) {
-  static uint16_t line[SCREEN_W];
-  display.startWrite();
-  display.setAddrWindow(seat.x, seat.y, seat.w, seat.h);
   for (int py = seat.y; py < seat.y + seat.h; ++py) {
     for (int px = seat.x; px < seat.x + seat.w; ++px) {
       int u = 0, v = 0;
       seat.toReader(px, py, u, v);
-      line[px - seat.x] = palette[panel.readPixelValue(u, v) & 0x0F];
+      display.drawPixel(px, py, palette[panel.readPixelValue(u, v) & 0x0F]);
     }
-#ifdef CYD_35
-    pushColorRow(line, seat.w);
-#else
-    display.pushColors(line, seat.w, true);
-#endif
   }
-  display.endWrite();
 }
 
 const char *const PLAYER_COUNTER_NAMES[tabletop::PLAYER_COUNTER_KINDS] = {"POISON", "RAD", "ENERGY", "EXPERIENCE",
@@ -5857,17 +5776,8 @@ double evaluateTouchAxis(const float coefficients[TOUCH_TERMS], double rx, doubl
 }
 
 void mapTouch(int rawX, int rawY, int &x, int &y) {
-  const double rx = rawX / TOUCH_RAW_SCALE;
-  const double ry = rawY / TOUCH_RAW_SCALE;
-  x = static_cast<int>(lround(evaluateTouchAxis(touchCal.x, rx, ry)));
-  y = static_cast<int>(lround(evaluateTouchAxis(touchCal.y, rx, ry)));
-  // The touch glass does not turn with the display.
-  if (touchCal.flipped != config.flipped) {
-    x = SCREEN_W - 1 - x;
-    y = SCREEN_H - 1 - y;
-  }
-  x = clampCoordinate(x, SCREEN_W);
-  y = clampCoordinate(y, SCREEN_H);
+  x = config.flipped ? 319 - rawX : rawX;
+  y = config.flipped ? 479 - rawY : rawY;
 }
 
 // A press is read after it has settled: the first samples of a finger landing on resistive glass are
@@ -6263,21 +6173,20 @@ void setup() {
   Serial.begin(115200);
   // Start dark: the backlight comes up once the first screen is drawn, at the saved brightness.
   ledcAttach(BACKLIGHT_PIN, BACKLIGHT_FREQ_HZ, BACKLIGHT_BITS);
-  ledcWrite(BACKLIGHT_PIN, 0);
+  ledcWrite(BACKLIGHT_TARGET, 0);
   loadState();
   loadTableState();
   applyLayout();
   applyTone();
   clearSearch();
-  display.init();
+  Wire.begin(38, 39);
+  if (!lcd_init()) Serial.println("display init failed");
+  if (!touch_init()) Serial.println("touch not found");
+  display.setColorDepth(16);
+  display.setAttribute(PSRAM_ENABLE, true);
+  if (!display.createSprite(320, 480)) Serial.println("no PSRAM for the screen");
   applyRotation();
   applyGamma();
-  touchSpi.begin(TOUCH_SCLK_PIN, TOUCH_MISO_PIN, TOUCH_MOSI_PIN, TOUCH_CS_PIN);
-  touch.begin(touchSpi);
-  touch.setRotation(1);
-#ifdef CYD_35
-  initTouchCalibration();
-#endif
   initSdArt();
   doodleStorageReady = LittleFS.begin(false, "/littlefs", 3, "spiffs");
   if (!doodleStorageReady) Serial.println("drawing storage not mounted; SAVE can initialize it with confirmation");

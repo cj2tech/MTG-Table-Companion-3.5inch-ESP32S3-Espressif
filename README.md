@@ -2,6 +2,13 @@
 
 **Tokens, life totals, commander damage, and dice for your Magic table, all on a 3.5-inch touchscreen. No phone, internet, or account needed during play. Two boards can share one life counter.**
 
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Main menu with Tokens, Life Counter, Dice / Coin, and Settings" width="200">
+  <img src="docs/screenshots/layout-classic.png" alt="Soldier token card: five in play, one tapped, with Shield and Flying counters" width="200">
+  <img src="docs/screenshots/life-counter.png" alt="Four-player life counter with colored panels facing each seat" width="200">
+  <img src="docs/screenshots/dice.png" alt="Three 3D twenty-sided dice showing 13 in total" width="200">
+</p>
+
 An offline Magic: The Gathering table companion for the **LCDwiki ES3C35P** 3.5-inch ESP32-S3 display (320×480, capacitive touch). Flash it once and leave it on the table:
 
 - **Token board**: 455 tokens from every Commander precon, plus your own custom token. Track how many are in play, how many are tapped, counters, and power/toughness.
@@ -12,7 +19,49 @@ An offline Magic: The Gathering table companion for the **LCDwiki ES3C35P** 3.5-
 - **Doodles**: draw moustaches (or anything else) on your tokens.
 - **Everything is saved** between sessions: tokens, counters, decks, settings, and optionally the match in progress.
 
-[Getting started](#getting-started) · [How to play](#how-to-play) · [Tokens](#controls) · [Life counter](#life-and-commander-damage) · [Life sync](#life-sync-between-boards) · [Dice](#dice-and-coins) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [For developers](#code-map)
+[Screenshots](#screenshots) · [Getting started](#getting-started) · [How to play](#how-to-play) · [Tokens](#controls) · [Life counter](#life-and-commander-damage) · [Life sync](#life-sync-between-boards) · [Dice](#dice-and-coins) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [For developers](#code-map)
+
+## Screenshots
+
+*These screens come from the original project's documentation: the ES3C35P shows the same interface, but some pictures were captured at a smaller screen size. The life sync screen and the third settings page are not pictured; see [Life sync between boards](#life-sync-between-boards). Official token artwork is not distributed with this project, so the cards here show the plain placeholder; with [artwork](#artwork), the illustration appears in that space.*
+
+**Tokens**
+
+| Token card | Choose a token | Search |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/layout-classic.png" alt="Classic layout: Soldier with five in play, one tapped, Shield and Flying pills, and a bottom control bar" width="200"> | <img src="docs/screenshots/token-list.png" alt="Token list, page 1 of 51, with Soldier selected and five in play" width="200"> | <img src="docs/screenshots/search-results.png" alt="Search results for white flying: Spirit, Angel, Bird, Pegasus, and more" width="200"> |
+| Quantity, tapped copies, counters | 455 tokens, page by page | Type `white flying`, get flyers |
+
+| Counters | Token menu | Doodles |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/counters.png" alt="Counters page with +1/+1 at 2, Shield 1, and Flying 1" width="200"> | <img src="docs/screenshots/token-menu.png" alt="Token menu: Choose token, Decks / Precons, Card options, Main menu, Close" width="200"> | <img src="docs/screenshots/drawing.png" alt="Bird token with a hand-drawn smiley face, red moustache, and yellow crown" width="200"> |
+| +1/+1, Shield, keywords, and more | Everything about tokens in one place | Draw on any token |
+
+**Decks**
+
+| Your decks | Commander precons |
+| :---: | :---: |
+| <img src="docs/screenshots/decks.png" alt="Decks screen with the imported Calling All Angels deck active" width="200"> | <img src="docs/screenshots/precons.png" alt="Precon list, page 1 of 22, newest first, with set code, year, and token count" width="200"> |
+| Eight decks plus All tokens | One tap imports a precon's tokens |
+
+**Life, dice, and coins**
+
+| Life counter | Player counters | Commander damage |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/life-counter.png" alt="Four players mid-game; player 1 is the Monarch with 3 poison, 2 energy, and 1 emblem" width="200"> | <img src="docs/screenshots/player-counters.png" alt="Player 1 counters: poison 3, energy 3, emblems 1, Monarch on" width="200"> | <img src="docs/screenshots/commander-damage.png" alt="Recording commander damage dealt to player 3: player 1 has dealt 7" width="200"> |
+| Tap the left half for -1, right for +1 | Poison, energy, emblems, Monarch... | Track damage from each commander |
+
+| Life menu | New game | Dice | Coins |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/life-menu.png" alt="Life menu: Dice / Coin, Who starts?, Players / New game, Save match, Main menu, Close" width="170"> | <img src="docs/screenshots/match-setup.png" alt="New match: 4 players, initial life 40, with 20/25/30/40 presets" width="170"> | <img src="docs/screenshots/dice.png" alt="Three d20s rolled for a total of 13" width="170"> | <img src="docs/screenshots/coins.png" alt="Three coins flipped: one gold heads and two silver tails" width="170"> |
+| Who starts, players, and more | 1 to 8 players, any starting life | d4 to d20, up to 20 at once | Heads and tails, counted for you |
+
+**Looks and settings**
+
+| Overlay layout | Card only layout | Card options |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/layout-overlay.png" alt="Overlay layout with large minus and plus buttons over the artwork" width="200"> | <img src="docs/screenshots/layout-card-only.png" alt="Card only layout with controls hidden" width="200"> | <img src="docs/screenshots/card-options.png" alt="Card options page 1: Classic, Overlay, and Card only layout thumbnails" width="200"> |
+| Bigger buttons on the art | Just the card, controls hide | Pick your layout |
 
 ## Getting started
 
@@ -33,13 +82,13 @@ An offline Magic: The Gathering table companion for the **LCDwiki ES3C35P** 3.5-
 That's it: the board restarts into the main menu. Prefer the command line? From the project folder:
 
 ```console
-pio run -t upload
+pio run -e es3c35p -t upload
 ```
 
 On Windows **Command Prompt**, if `pio` is not on your PATH:
 
 ```bat
-"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -t upload
+"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -e es3c35p -t upload
 ```
 
 If the upload cannot start, hold the **BOOT** button, tap **RESET**, release **BOOT**, and try again.
@@ -106,6 +155,8 @@ The untapped/tapped groups remain visible in every mode whenever at least one co
 
 The first item in the list, `Custom`, is an editable token. With it selected, tap the lower part of the card (type and text) to open the editor for its name, type line, rules text, color, and P/T. Text fields use an on-screen keyboard, and **SAVE** stores the token in flash.
 
+<img src="docs/screenshots/editor.png" alt="Custom token editor with name, type, text, color, and power/toughness fields" width="200">
+
 Displayed P/T already includes counters and modifiers. Tokens without P/T (such as artifacts) only let you edit quantity and tapped status.
 
 Tokens with variable P/T preserve their printed symbols (`*/*`, `*/1+*`, etc.) instead of displaying them as 0/0. Their modifiers appear beside the symbols; the token board does not know about graveyards, and it does not read the life counter's totals, so it cannot resolve those abilities by itself. Cragflame is an Equipment: its text appears on the card, but equipping it and applying its bonus to another creature remain manual actions.
@@ -113,6 +164,8 @@ Tokens with variable P/T preserve their printed symbols (`*/*`, `*/1+*`, etc.) i
 ## Doodle mode
 
 Moustaches welcome. **Hold the artwork for about a second**, or open **Counters** and tap **DRAW**, to decorate the selected token. Page 3 of **CARD OPTIONS** chooses [how drawing starts, where ink goes, and where it is saved](#card-options-page-3-doodles).
+
+<img src="docs/screenshots/drawing.png" alt="Drawing mode with a hand-drawn face, moustache, and crown on a Bird token, plus Back, Pen, Undo, Clear, and Save controls" width="240"> <img src="docs/screenshots/drawing-palette.png" alt="PEN pop-up over the canvas with eight colors, three brush sizes, and the eraser" width="240">
 
 The complete card fits above a separate toolbar, so you can draw without touching game controls. With **DOODLE AREA** set to `WHOLE CARD` (the default) you can draw across the artwork, name, frame, and rules; with `ART ONLY`, ink stays on the artwork and anything already drawn outside it is hidden (not deleted) until you switch back. While drawing, quantity and tap overlays are hidden; game values are not changed. Outside drawing mode, ink remains visible in all three layouts and normal touch actions still work.
 
@@ -292,6 +345,12 @@ There are two settings screens, each with **<** / **>** to change pages and **BA
 - **SETTINGS** in the main menu holds what affects the whole device: brightness, screen timeout, orientation, and life sync (three pages). **BACK** returns to the main menu.
 - **CARD OPTIONS** in the token menu holds what only affects the token card: layout, card tone, and doodles (three pages). **BACK** returns to the card.
 
+| Settings 1/2 | Settings 2/2 | Card options 2/3 | Card options 3/3 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/settings.png" alt="Settings page 1: brightness bars, screen off after, and screen orientation" width="170"> | <img src="docs/screenshots/settings-gamma.png" alt="Settings page 2: display gamma profile with grayscale and RGB test ramps" width="170"> | <img src="docs/screenshots/card-tone.png" alt="Card options page 2: card tone with a preview thumbnail" width="170"> | <img src="docs/screenshots/card-doodles.png" alt="Card options page 3: doodle area, how drawing starts, and where doodles are saved" width="170"> |
+
+*The first two pictures predate life sync, and the gamma page does not apply to this display; the sync switch is on the third SETTINGS page.*
+
 ### Page 1: brightness, timeout, and screen
 
 - **BRIGHTNESS**: 10 brightness levels, from 10% to 100%. Use **-** / **+** or tap the bars to jump directly to a level.
@@ -343,6 +402,8 @@ The magnifying glass or **FIND** button in the token list opens an on-screen key
 - With multiple space-separated words, every word must match, in any order (`green 3/3` finds green 3/3 tokens).
 - Each word is matched against the name, type line, rules text, color name (`white`, `blue`, `black`, `red`, `green`, `multicolor`, `colorless`), and P/T (`3/3`).
 - **FIND** in the list refines the search while keeping the entered text; **BACK** on the keyboard cancels. Tapping the card's name bar always opens the full list, and **<** / **>** on the card continue to cycle through all tokens.
+
+<img src="docs/screenshots/search.png" alt="Search keyboard with white flying typed and 20 found" width="200"> <img src="docs/screenshots/search-results.png" alt="Search results list for white flying" width="200">
 
 ## Troubleshooting
 

@@ -77,24 +77,18 @@ An offline Magic: The Gathering table companion for the **CYD ESP32-2432S028R** 
 
 1. Download or clone this repository and open the folder in VS Code.
 2. Plug in the board. If it is not on **COM7**, change `upload_port` and `monitor_port` in [platformio.ini](platformio.ini) to your board's port.
-3. Build and upload the matching target: `esp32dev` for the 2.8-inch board or `cyd35` for the 3.5-inch board. In VS Code, select the matching PlatformIO environment before clicking **Upload**.
+3. Build and upload the matching target: -`esp32dev` for the 2.8-inch board or `cyd35`- for the 3.5-inch board. In VS Code, select the matching PlatformIO environment before clicking **Upload**.
 
 That's it: the board restarts into the main menu. Prefer the command line? From the project folder:
 
 ```console
-pio run -e esp32dev -t upload
-```
-
-For the 3.5-inch ESP32-3248S035R:
-
-```console
-pio run -e cyd35 -t upload
+pio run -e es3c35p -t upload
 ```
 
 On Windows **Command Prompt**, if `pio` is not on your PATH:
 
 ```bat
-"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -e esp32dev -t upload
+"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -e es3c35p -t upload
 ```
 
 > **Token artwork is optional.** The repository does not include official card art. Without it, tokens show a plain colored area; to add the illustrations, [generate the artwork](#regenerating-the-catalog-and-artwork) before building or [copy it to a microSD card](#high-quality-artwork-on-microsd).

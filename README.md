@@ -11,7 +11,7 @@
   <img src="docs/screenshots/dice.png" alt="Three 3D twenty-sided dice showing 13 in total" width="200">
 </p>
 
-An offline Magic: The Gathering table companion for the **CYD ESP32-2432S028R** (2.8-inch) and **ESP32-3248S035R** (3.5-inch) "Cheap Yellow Display" boards, formerly *CYD MTG Token Tracker*. Flash it once and leave it on the table:
+An offline Magic: The Gathering table companion for the [ESP32S3 3.5 ESPressif](https://a.co/d/05tmahj1). Flash it once and leave it on the table:
 
 - **Token board**: 455 tokens from every Commander precon, plus your own custom token. Track how many are in play, how many are tapped, counters, and power/toughness.
 - **Decks and precons**: import the tokens of any of **198 Commander precons** with one tap, or build up to eight decks of your own.
@@ -68,7 +68,7 @@ An offline Magic: The Gathering table companion for the **CYD ESP32-2432S028R** 
 
 ### What you need
 
-- A **CYD ESP32-2432S028R** (2.8-inch ILI9341) or **ESP32-3248S035R** (3.5-inch ILI9488) board, both with XPT2046 resistive touch. Other CYD variants may use a different screen or pins.
+- A [ESP32S3 3.5 ESPressif](https://a.co/d/05tmahj1). Other CYD variants may use a different screen or pins.
 - A USB **data** cable (some cables only charge).
 - A computer with [VS Code and PlatformIO](https://platformio.org/install/ide?install=vscode).
 - Optional: a microSD card, for sharper token artwork or for saving doodles.
@@ -323,6 +323,7 @@ There are two settings screens, each with **<** / **>** to change pages and **BA
 - **BRIGHTNESS**: 10 brightness levels, from 10% to 100%. Use **-** / **+** or tap the bars to jump directly to a level.
 - **SCREEN OFF AFTER**: idle time before the display turns off: 15 s, 30 s, 1, 2, 5, or 10 min, or `Never` (the default). The touch that wakes the screen only turns it on; it does not activate a button.
 - **SCREEN**: `NORMAL` or `FLIPPED`, which rotates the display 180 degrees (touch follows). The TN panel looks much better from one side than the other; when playing on a table, try both orientations by rotating the board.
+- **SYNC**: You can turn it syncing life tracker on and off, as well able to join and leave tables
 
 ### Page 2: display gamma
 

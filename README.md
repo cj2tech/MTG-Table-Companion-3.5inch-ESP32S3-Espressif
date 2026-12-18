@@ -1,99 +1,54 @@
-# CYD MTG Table Companion
+# MTG Table Companion for the ES3C35P
 
-**English** | [Português (Brasil)](README.pt-BR.md)
+**Tokens, life totals, commander damage, and dice for your Magic table, all on a 3.5-inch touchscreen. No phone, internet, or account needed during play. Two boards can share one life counter.**
 
-**Tokens, life totals, commander damage, and dice for your Magic table, all on a 2.8- or 3.5-inch touchscreen. No phone, Wi-Fi, or account needed during play.**
-
-<p align="center">
-  <img src="docs/screenshots/home.png" alt="Main menu with Tokens, Life Counter, Dice / Coin, and Settings" width="200">
-  <img src="docs/screenshots/layout-classic.png" alt="Soldier token card: five in play, one tapped, with Shield and Flying counters" width="200">
-  <img src="docs/screenshots/life-counter.png" alt="Four-player life counter with colored panels facing each seat" width="200">
-  <img src="docs/screenshots/dice.png" alt="Three 3D twenty-sided dice showing 13 in total" width="200">
-</p>
-
-An offline Magic: The Gathering table companion for the [ESP32S3 3.5 ESPressif](https://a.co/d/05tmahj1). Flash it once and leave it on the table:
+An offline Magic: The Gathering table companion for the **LCDwiki ES3C35P** 3.5-inch ESP32-S3 display (320×480, capacitive touch). Flash it once and leave it on the table:
 
 - **Token board**: 455 tokens from every Commander precon, plus your own custom token. Track how many are in play, how many are tapped, counters, and power/toughness.
 - **Decks and precons**: import the tokens of any of **198 Commander precons** with one tap, or build up to eight decks of your own.
 - **Life counter**: big, colorful panels for **1 to 8 players**, each facing its seat, with commander damage (partners included), poison, rad, energy, experience, emblems, Monarch and Initiative, and a random "who starts?" pick.
+- **Life sync**: connect two or more boards over ESP-NOW so they show the same game. No router or internet needed.
 - **3D dice and coins**: d4 to d20 and coins, up to 20 at a time, with a tumbling 3D toss.
 - **Doodles**: draw moustaches (or anything else) on your tokens.
 - **Everything is saved** between sessions: tokens, counters, decks, settings, and optionally the match in progress.
 
-[Screenshots](#screenshots) · [Getting started](#getting-started) · [How to play](#how-to-play) · [Tokens](#controls) · [Life counter](#life-and-commander-damage) · [Dice](#dice-and-coins) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [For developers](#code-map)
-
-## Screenshots
-
-*Captured from a real CYD with `tools/screenshot.py`. Official token artwork is not distributed with this project, so the cards here show the plain placeholder; with [artwork](#artwork), the illustration appears in that space.*
-
-**Tokens**
-
-| Token card | Choose a token | Search |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/layout-classic.png" alt="Classic layout: Soldier with five in play, one tapped, Shield and Flying pills, and a bottom control bar" width="200"> | <img src="docs/screenshots/token-list.png" alt="Token list, page 1 of 51, with Soldier selected and five in play" width="200"> | <img src="docs/screenshots/search-results.png" alt="Search results for white flying: Spirit, Angel, Bird, Pegasus, and more" width="200"> |
-| Quantity, tapped copies, counters | 455 tokens, page by page | Type `white flying`, get flyers |
-
-| Counters | Token menu | Doodles |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/counters.png" alt="Counters page with +1/+1 at 2, Shield 1, and Flying 1" width="200"> | <img src="docs/screenshots/token-menu.png" alt="Token menu: Choose token, Decks / Precons, Card options, Main menu, Close" width="200"> | <img src="docs/screenshots/drawing.png" alt="Bird token with a hand-drawn smiley face, red moustache, and yellow crown" width="200"> |
-| +1/+1, Shield, keywords, and more | Everything about tokens in one place | Draw on any token |
-
-**Decks**
-
-| Your decks | Commander precons |
-| :---: | :---: |
-| <img src="docs/screenshots/decks.png" alt="Decks screen with the imported Calling All Angels deck active" width="200"> | <img src="docs/screenshots/precons.png" alt="Precon list, page 1 of 22, newest first, with set code, year, and token count" width="200"> |
-| Eight decks plus All tokens | One tap imports a precon's tokens |
-
-**Life, dice, and coins**
-
-| Life counter | Player counters | Commander damage |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/life-counter.png" alt="Four players mid-game; player 1 is the Monarch with 3 poison, 2 energy, and 1 emblem" width="200"> | <img src="docs/screenshots/player-counters.png" alt="Player 1 counters: poison 3, energy 3, emblems 1, Monarch on" width="200"> | <img src="docs/screenshots/commander-damage.png" alt="Recording commander damage dealt to player 3: player 1 has dealt 7" width="200"> |
-| Tap the left half for -1, right for +1 | Poison, energy, emblems, Monarch... | Track damage from each commander |
-
-| Life menu | New game | Dice | Coins |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/life-menu.png" alt="Life menu: Dice / Coin, Who starts?, Players / New game, Save match, Main menu, Close" width="170"> | <img src="docs/screenshots/match-setup.png" alt="New match: 4 players, initial life 40, with 20/25/30/40 presets" width="170"> | <img src="docs/screenshots/dice.png" alt="Three d20s rolled for a total of 13" width="170"> | <img src="docs/screenshots/coins.png" alt="Three coins flipped: one gold heads and two silver tails" width="170"> |
-| Who starts, players, and more | 1 to 8 players, any starting life | d4 to d20, up to 20 at once | Heads and tails, counted for you |
-
-**Looks and settings**
-
-| Overlay layout | Card only layout | Card options |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/layout-overlay.png" alt="Overlay layout with large minus and plus buttons over the artwork" width="200"> | <img src="docs/screenshots/layout-card-only.png" alt="Card only layout with controls hidden" width="200"> | <img src="docs/screenshots/card-options.png" alt="Card options page 1: Classic, Overlay, and Card only layout thumbnails" width="200"> |
-| Bigger buttons on the art | Just the card, controls hide | Pick your layout |
+[Getting started](#getting-started) · [How to play](#how-to-play) · [Tokens](#controls) · [Life counter](#life-and-commander-damage) · [Life sync](#life-sync-between-boards) · [Dice](#dice-and-coins) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [For developers](#code-map)
 
 ## Getting started
 
 ### What you need
 
-- A [ESP32S3 3.5 ESPressif](https://a.co/d/05tmahj1). Other CYD variants may use a different screen or pins.
-- A USB **data** cable (some cables only charge).
+- An **LCDwiki ES3C35P** board: the 3.5-inch ESP32-S3 display with the ST77922 screen and capacitive touch ([board page](https://www.lcdwiki.com/3.5inch_ESP32-S3_Display)).
+- A USB-C **data** cable (some cables only charge).
 - A computer with [VS Code and PlatformIO](https://platformio.org/install/ide?install=vscode).
 - Optional: a microSD card, for sharper token artwork or for saving doodles.
+- Optional: a second board, to sync the life counter.
 
 ### Install the firmware
 
 1. Download or clone this repository and open the folder in VS Code.
-2. Plug in the board. If it is not on **COM7**, change `upload_port` and `monitor_port` in [platformio.ini](platformio.ini) to your board's port.
-3. Build and upload the matching target:ESP32S3 3.5 ESPressif board. In VS Code, select the matching PlatformIO environment before clicking **Upload**.
+2. Plug in the board. PlatformIO finds the port by itself; if you have several devices connected, set `upload_port` in [platformio.ini](platformio.ini).
+3. Click **Upload** (the arrow in the bottom bar) for the `es3c35p` environment. The first build downloads the toolchain and libraries, which takes a few minutes.
 
 That's it: the board restarts into the main menu. Prefer the command line? From the project folder:
 
 ```console
-pio run -e es3c35p -t upload
+pio run -t upload
 ```
 
 On Windows **Command Prompt**, if `pio` is not on your PATH:
 
 ```bat
-"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -e es3c35p -t upload
+"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -t upload
 ```
+
+If the upload cannot start, hold the **BOOT** button, tap **RESET**, release **BOOT**, and try again.
 
 > **Token artwork is optional.** The repository does not include official card art. Without it, tokens show a plain colored area; to add the illustrations, [generate the artwork](#regenerating-the-catalog-and-artwork) before building or [copy it to a microSD card](#high-quality-artwork-on-microsd).
 >
 > **Updating?** Just upload again: your tokens, decks, and settings are kept. Do not run `erase_flash`.
+>
+> **Two boards?** Flash the same firmware on each. See [Life sync between boards](#life-sync-between-boards).
 
 ## How to play
 
@@ -111,30 +66,31 @@ The board starts at the **MAIN MENU**. Pick a mode; you can switch at any time w
 
 **Life**
 
-1. Tap **LIFE COUNTER**. Seat everyone around the board: each panel faces its player.
+1. Tap **LIFE COUNTER**. A **LIFE SYNC** screen opens first: tap **PLAY** to go on alone, or [connect another board](#life-sync-between-boards). Seat everyone around the board: each panel faces its player.
 2. Tap the **left half** of a panel for **-1** and the **right half** for **+1**; hold to go faster.
 3. Tap a player's **name** (`P1`) in the strip for poison, rad, energy, experience, emblems, Monarch, and Initiative; tap **CMD** to record commander damage dealt to them.
-4. The round button in the middle opens **WHO STARTS?**, **PLAYERS / NEW GAME** (1 to 8 players and starting life), dice, and more.
+4. The round button in the middle opens **WHO STARTS?**, **PLAYERS / NEW GAME** (1 to 8 players and starting life), dice, and more. A green dot on that button means another board is sharing this game.
 
 **Dice and coins**
 
 Tap **DICE / COIN** in the main menu or the life menu, choose the die and how many, and tap **ROLL**.
 
-**Display looks washed out?** **SETTINGS** in the main menu has brightness, screen timeout, orientation, and gamma. Card-specific looks (layout, tone, doodles) are in **CARD OPTIONS** in the token menu.
+**Settings.** **SETTINGS** in the main menu has brightness, screen timeout, orientation, and the life sync switch. Card-specific looks (layout, tone, doodles) are in **CARD OPTIONS** in the token menu.
 
 ## Hardware
 
-| Component | Bus | Configured pins |
+| Component | Interface | Pins |
 | --- | --- | --- |
-| 2.8-inch ILI9341 display | HSPI | SCLK 14, MISO 12, MOSI 13, CS 15, DC 2 |
-| Backlight | LEDC / PWM | GPIO 21 (2.8-inch), GPIO 27 (3.5-inch) |
-| 2.8-inch XPT2046 touch | VSPI | SCLK 25, MISO 39, MOSI 32, CS 33, IRQ 36 |
-| 3.5-inch XPT2046 touch | Shared TFT SPI | SCLK 14, MISO 12, MOSI 13, CS 33; IRQ 36 is not used |
-| microSD slot | VSPI (2.8-inch, shared with touch); VSPI on its own (3.5-inch) | SCLK 18, MISO 19, MOSI 23, CS 5 |
+| 3.5-inch ST77922 display, 320×480 | QSPI | CS 10, SCK 12, D0 11, D1 13, D2 14, D3 9, TE 42 |
+| Backlight | LEDC / PWM | GPIO 41 |
+| Capacitive touch | I2C, address 0x55 | SDA 38, SCL 39, INT 47, RST 48 |
+| microSD slot | SD_MMC (SDIO) | CLK 5, CMD 4, D0 6, D1 7, D2 2, D3 3 |
 
-The 2.8-inch firmware switches VSPI pins around SD accesses, then restores the touch pins. On the 3.5-inch board the touch shares the TFT's SPI bus (built with `SUPPORT_TRANSACTIONS`), and the microSD slot uses VSPI on its own. Brightness is controlled directly by `BACKLIGHT_PIN` in [src/main.cpp](src/main.cpp); `TFT_BL` is intentionally not defined so TFT_eSPI does not control it.
+The display and touch drivers are in [src/drivers](src/drivers) and the pins in [include/app_config.h](include/app_config.h). The app draws every screen into a 320×480 image kept in the board's PSRAM, and sends it to the display whenever something changed; [src/main.cpp](src/main.cpp) uses TFT_eSPI only as a drawing library, so no TFT pins are configured. If the picture is corrupted, lower `LCD_SPI_HZ` in `app_config.h` to `40000000`. Brightness is controlled directly by `BACKLIGHT_PIN` in `main.cpp`.
 
-The 3.5-inch target uses the ILI9488 over the TFT SPI bus and the XPT2046 on that same bus, with its backlight on GPIO 27. It has a native 320×480 interface, larger controls and card geometry; token artwork keeps its original aspect ratio and is resampled smoothly into the larger art box. The first time it starts, it asks you to tap nine crosses (the corners, the middle of each edge and the center) to calibrate the touch; the result is saved, and it shows the worst error it measured. To redo it, hold the screen while powering on.
+The microSD slot is read through the board's SDIO connection, not SPI. Life sync uses the ESP32-S3's built-in radio (ESP-NOW), so no antenna, router, or internet is needed.
+
+The board has no touch calibration: the touch controller reports screen positions directly.
 
 ## Controls
 
@@ -150,8 +106,6 @@ The untapped/tapped groups remain visible in every mode whenever at least one co
 
 The first item in the list, `Custom`, is an editable token. With it selected, tap the lower part of the card (type and text) to open the editor for its name, type line, rules text, color, and P/T. Text fields use an on-screen keyboard, and **SAVE** stores the token in flash.
 
-<img src="docs/screenshots/editor.png" alt="Custom token editor with name, type, text, color, and power/toughness fields" width="200">
-
 Displayed P/T already includes counters and modifiers. Tokens without P/T (such as artifacts) only let you edit quantity and tapped status.
 
 Tokens with variable P/T preserve their printed symbols (`*/*`, `*/1+*`, etc.) instead of displaying them as 0/0. Their modifiers appear beside the symbols; the token board does not know about graveyards, and it does not read the life counter's totals, so it cannot resolve those abilities by itself. Cragflame is an Equipment: its text appears on the card, but equipping it and applying its bonus to another creature remain manual actions.
@@ -159,8 +113,6 @@ Tokens with variable P/T preserve their printed symbols (`*/*`, `*/1+*`, etc.) i
 ## Doodle mode
 
 Moustaches welcome. **Hold the artwork for about a second**, or open **Counters** and tap **DRAW**, to decorate the selected token. Page 3 of **CARD OPTIONS** chooses [how drawing starts, where ink goes, and where it is saved](#card-options-page-3-doodles).
-
-<img src="docs/screenshots/drawing.png" alt="Drawing mode with a hand-drawn face, moustache, and crown on a Bird token, plus Back, Pen, Undo, Clear, and Save controls" width="240"> <img src="docs/screenshots/drawing-palette.png" alt="PEN pop-up over the canvas with eight colors, three brush sizes, and the eraser" width="240">
 
 The complete card fits above a separate toolbar, so you can draw without touching game controls. With **DOODLE AREA** set to `WHOLE CARD` (the default) you can draw across the artwork, name, frame, and rules; with `ART ONLY`, ink stays on the artwork and anything already drawn outside it is hidden (not deleted) until you switch back. While drawing, quantity and tap overlays are hidden; game values are not changed. Outside drawing mode, ink remains visible in all three layouts and normal touch actions still work.
 
@@ -192,7 +144,7 @@ Drawings use compact strokes rather than full-screen bitmaps. Each token is limi
 
 Ink is reprojected between layouts, keeping artwork strokes anchored to the artwork; text and frame proportions may differ slightly. Compatible append-only catalog expansions retain saved drawings. Reordered or changed catalog prefixes do not reuse them for another token. Avoid `uploadfs`, which would replace the drawing filesystem.
 
-*Tip: the resistive touchscreen works with a fingernail, but a stylus makes small details much easier.*
+*Tip: a stylus meant for capacitive screens makes small details much easier.*
 
 ## Counters
 
@@ -226,9 +178,9 @@ The current bonus appears as a green seal (for example, `Rats +4/+4`) and is inc
 
 Each token displays the illustration from its Scryfall printing, with the artist's name at the bottom of the card. Artwork is generated by `tools/fetch_tokens.py` into `src/token_art_generated.h` (up to 2.5 MB) and is excluded from version control because it is Wizards of the Coast intellectual property. Without this file, the firmware still compiles, using frame colors instead of artwork.
 
-To fit more than 450 tokens in flash, each token stores a single JPEG at the artwork size used by the full-screen layouts (214x128, 4:2:0 color). The Classic layout scales this image on the board to 164x96. The generator lowers JPEG quality in steps of 5 only as much as needed to fit everything; the selected quality is recorded at the top of `src/token_art_generated.h`. Original quality (85) for every token would require 4 to 8 MB, more than the board's 4 MB of flash.
+To fit more than 450 tokens in flash, each token stores a single JPEG at the artwork size used by the full-screen layouts (214x128, 4:2:0 color). The Classic layout scales this image on the board to 164x96. The generator lowers JPEG quality in steps of 5 only as much as needed to fit everything; the selected quality is recorded at the top of `src/token_art_generated.h`. Original quality (85) for every token would require 4 to 8 MB, more than the 3 MiB application partition.
 
-The script adjusts images for the display: it crops them to the artwork area and darkens the midtones of very bright artwork (`ART_MAX_MEAN`), which can blow out on the CYD's TN panel. Colors on this panel also change significantly with viewing angle: when the board lies flat on the table, the card looks washed out and white cards look overexposed. For this reason, the white frame is cream (rather than the brightest white the panel can show), and **CARD TONE** (in the token menu's **CARD OPTIONS**) and **SCREEN** (on the first **SETTINGS** page) are available. If all colors (not only light ones) look overexposed, see **DISPLAY GAMMA** on the second settings page. The application has a 3 MiB partition in [partitions.csv](partitions.csv); artwork makes uploads larger and slower.
+The script adjusts images for the display: it crops them to the artwork area and darkens the midtones of very bright artwork (`ART_MAX_MEAN`), which can blow out on the display. If the board lies flat on the table and the card looks washed out, white cards can look overexposed. For this reason, the white frame is cream (rather than the brightest white the panel can show), and **CARD TONE** (in the token menu's **CARD OPTIONS**) and **SCREEN** (on the first **SETTINGS** page) are available. The application has a 3 MiB partition in [partitions.csv](partitions.csv); artwork makes uploads larger and slower.
 
 ### High-quality artwork on microSD
 
@@ -250,7 +202,7 @@ The generator also writes every token's artwork at **JPEG quality 90, 4:4:4 colo
        ...
    ```
 
-4. Insert the card in the CYD and **restart**. Card detection and catalog validation happen at boot; images are read on demand. Hot-swapping is not supported.
+4. Insert the card in the board and **restart**. Card detection and catalog validation happen at boot; images are read on demand. Hot-swapping is not supported.
 
 | Settings label | Meaning / action |
 | --- | --- |
@@ -303,6 +255,32 @@ The strip at the bottom of each panel shows the player's name (`P1`-`P8`, outlin
 
 **SAVE MATCH: OFF / ON** in the life menu controls restart restoration of life, commander damage, and player counters; the menu stays open so you can see the new state. It defaults to **OFF**. Turning it **ON** saves the current match immediately; later changes save after 1.5 seconds of inactivity. Turning it **OFF** removes the saved match immediately, but leaves the current match in RAM; after restarting, a fresh match uses the saved player-count and initial-life defaults. Decks and existing token saves are independent of this setting. Wait at least 1.5 seconds after edits before cutting power; storage errors appear in the table header and serial log.
 
+### Life sync between boards
+
+With two or more boards, every board that has **connected** shows the same game: change a player's life on one and it changes on all of them. Sync uses ESP-NOW over the boards' built-in radio, so there is no router, internet, or pairing code. Flash the same firmware on each board.
+
+**Shared:** life totals, commander damage (both partners), poison, rad, energy, experience, emblems, Monarch, Initiative, the player count, and the starting life. **Not shared:** tokens, decks, settings, dice rolls, and the **SAVE MATCH** setting.
+
+**The LIFE SYNC screen** opens when you tap **LIFE COUNTER** in the main menu, and again after you confirm **START** on a new match, so you can connect before play begins. It has:
+
+- **SYNC: ON / OFF**: turns the radio on or off. The same switch is on the third [settings](#page-3-life-sync) page. With sync off, the board neither sends nor listens.
+- **CONNECT / LEAVE**: **CONNECT** joins the shared game; **LEAVE** drops out of it. After leaving, the board keeps its current game but stops exchanging changes. While sync is off, a hint replaces the button.
+- **BOARDS NEARBY**: how many other boards with sync on are in range, whether or not they have connected.
+- **CONNECTED**: how many other boards are connected to the shared game right now. It counts up to eight boards.
+- A status line: `Sync is off`, `Not connected`, `Connected - looking for boards`, or `Connected - life is shared`.
+- **PLAY** opens the life counter. **BACK** returns to the main menu.
+
+Everyone who should share a game taps **CONNECT**. Boards always start out not connected when they power up, but the on/off switch is remembered. While you are connected and at least one other connected board is in range, a **green dot** appears on the life counter's center button.
+
+How it behaves:
+
+- **The newest edit wins.** Each change is sent to the other boards right away, and every board also repeats its state every second and a half, so a missed packet only delays the update. If two boards are edited in the same instant, one of the two edits is lost.
+- **Joining a running game:** a board that connects picks up the game already in progress.
+- **New matches win.** A board that starts a new match and then connects replaces the older game on the boards it joins. If the boards are already connected, starting a new match on one replaces the game on all of them.
+- **Remote changes** show the usual yellow change bubble. With **SAVE MATCH: ON**, changes received from another board are saved like your own.
+- **Table number.** Boards only hear each other when they were built with the same `-DSYNC_TABLE=` number in [platformio.ini](platformio.ini) (1 to 255, default 1). Give a second group of boards at the same venue a different number.
+- Packets are not encrypted: anyone with this firmware on the same table number can see and change the shared game.
+
 ### Dice and coins
 
 **DICE / COIN** (in the main menu and the life menu) offers **COIN, d4, d6, d8, d10, d12, d20** and **1-20** rolls at a time. **ROLL** (or **FLIP** for coins), or a tap on the results area, tosses them in 3D for about a second: each die flies in, arcs toward you with a growing shadow, bounces once and tumbles to rest on its result. Dice are real flat-shaded polyhedra (tetrahedron d4, cube d6 with pips and opposite faces adding to 7, octahedron d8, kite-faced d10, dodecahedron d12, icosahedron d20) lit from the upper left; coins flip end over end, showing their edge, and land gold heads or silver tails. The sum or the heads/tails count appears above. Results remain visible during the current session, labeled with the type and count actually rolled, even if you change the next roll's options. Results are not restored after restarting. **BACK** returns to wherever dice were opened: the main menu or the life counter. Rolls use the ESP32 random generator with rejection sampling to avoid modulo bias.
@@ -311,29 +289,26 @@ The strip at the bottom of each panel shows the player's name (`P1`-`P8`, outlin
 
 There are two settings screens, each with **<** / **>** to change pages and **BACK** to leave:
 
-- **SETTINGS** in the main menu holds what affects the whole device: brightness, screen timeout, orientation, and gamma (two pages). **BACK** returns to the main menu.
+- **SETTINGS** in the main menu holds what affects the whole device: brightness, screen timeout, orientation, and life sync (three pages). **BACK** returns to the main menu.
 - **CARD OPTIONS** in the token menu holds what only affects the token card: layout, card tone, and doodles (three pages). **BACK** returns to the card.
-
-| Settings 1/2 | Settings 2/2 | Card options 2/3 | Card options 3/3 |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/settings.png" alt="Settings page 1: brightness bars, screen off after, and screen orientation" width="170"> | <img src="docs/screenshots/settings-gamma.png" alt="Settings page 2: display gamma profile with grayscale and RGB test ramps" width="170"> | <img src="docs/screenshots/card-tone.png" alt="Card options page 2: card tone with a preview thumbnail" width="170"> | <img src="docs/screenshots/card-doodles.png" alt="Card options page 3: doodle area, how drawing starts, and where doodles are saved" width="170"> |
 
 ### Page 1: brightness, timeout, and screen
 
 - **BRIGHTNESS**: 10 brightness levels, from 10% to 100%. Use **-** / **+** or tap the bars to jump directly to a level.
 - **SCREEN OFF AFTER**: idle time before the display turns off: 15 s, 30 s, 1, 2, 5, or 10 min, or `Never` (the default). The touch that wakes the screen only turns it on; it does not activate a button.
-- **SCREEN**: `NORMAL` or `FLIPPED`, which rotates the display 180 degrees (touch follows). The TN panel looks much better from one side than the other; when playing on a table, try both orientations by rotating the board.
-- **SYNC**: You can turn it syncing life tracker on and off, as well able to join and leave tables
+- **SCREEN**: `NORMAL` or `FLIPPED`, which rotates the display 180 degrees (touch follows). Use it to put the USB cable on the side you prefer, or to try the other viewing angle when the board lies flat.
 
 ### Page 2: display gamma
 
-For when all colors look washed out or overexposed, not only light colors:
+This page comes from the original project and is not used by this display: its controls have no effect. Ignore it.
 
-- **DISPLAY GAMMA**: programs the panel's gamma curve. This board needs color inversion (`TFT_INVERSION_ON`) and often starts up with the wrong gamma, making everything too bright and low-contrast. **-** / **+** switch profiles; the selected profile takes effect immediately and whenever the board powers on:
-  - `RECOMMENDED` (default): the manufacturer's gamma tables, with the curve reselected just after the display turns on; this is the adjustment the TFT_eSPI community reports for this board (issue 2985).
-  - `NO INVERSION`: disables color inversion. If the display becomes a negative image, return to profile 1/3.
-  - `ST7789 GAMMA`: ST7789 gamma tables, used by some clone panels.
-- **TEST RAMPS**: grayscale, red, green, and blue gradients from black to full intensity, rendered directly by the panel without **CARD TONE**. On a well-adjusted panel each step differs from its neighbor and the first steps are dark; if bright steps blend together or dark steps already look gray, try another profile. After setting gamma, adjust **CARD TONE** and **BRIGHTNESS** if needed.
+### Page 3: life sync
+
+- **SYNC: ON / OFF**: turns the sync radio on or off. The choice is saved and restored at power-up (the default is on).
+- **BOARDS NEARBY** and **CONNECTED**: how many other boards are in range, and how many of them are connected to the shared game.
+- A status line, and the **table number** this firmware was built with.
+
+To connect or leave, use the **LIFE SYNC** screen that opens before the life counter; see [Life sync between boards](#life-sync-between-boards).
 
 ### Card options page 1: layout
 
@@ -358,7 +333,7 @@ See [Doodle mode](#doodle-mode).
 - **START DRAWING WITH**: `BUTTON` (the **DRAW** button on the counters page), `HOLD ART` (hold the artwork for about a second), or `BOTH` (default). With a hold option, tapping the artwork taps the tokens when you lift your finger instead of when you touch it.
 - **SAVE DOODLES TO**: `RAM` (nothing is saved), `FLASH` (default), or `SD CARD` (`/doodles` on the microSD). The hint below says when no card was found at startup.
 
-Settings are saved in flash (NVS), separately from tokens, and remain in effect when the catalog changes.
+Settings are saved in flash (NVS), separately from tokens, and remain in effect when the catalog changes. This includes the life sync on/off switch.
 
 ## Search
 
@@ -369,25 +344,24 @@ The magnifying glass or **FIND** button in the token list opens an on-screen key
 - Each word is matched against the name, type line, rules text, color name (`white`, `blue`, `black`, `red`, `green`, `multicolor`, `colorless`), and P/T (`3/3`).
 - **FIND** in the list refines the search while keeping the entered text; **BACK** on the keyboard cancels. Tapping the card's name bar always opens the full list, and **<** / **>** on the card continue to cycle through all tokens.
 
-<img src="docs/screenshots/search.png" alt="Search keyboard with white flying typed and 20 found" width="200"> <img src="docs/screenshots/search-results.png" alt="Search results list for white flying" width="200">
-
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| Upload cannot open the port | Check the USB data cable, board port, and COM7 settings; close any other serial monitor |
+| Upload cannot open the port | Check the USB data cable and close any other serial monitor. If it still fails, hold **BOOT**, tap **RESET**, release **BOOT**, and upload again |
+| Build stops with `stdlib.h: No such file or directory` | PlatformIO's downloaded toolchain is incomplete. Close VS Code, delete the `packages` and `platforms` folders inside `.platformio` in your user folder, reopen the project, and upload again. It downloads them again, which takes a few minutes |
+| Black or corrupted screen | Lower `LCD_SPI_HZ` in `include/app_config.h` to `40000000` and upload again. Read the serial monitor for `display init failed` |
+| Touch does nothing | Look for `touch not found` in the serial monitor, and check the touch pins in `include/app_config.h` |
 | No token illustration | Expected on a fresh checkout; generate artwork before building, or prepare the microSD folder |
 | SD art is ignored | Check FAT32, `/mtgart/catalog.txt`, the settings label, and restart after inserting the card |
 | A doodle disappears after restarting | Only **SAVE** persists ink; **BACK** keeps it for the current session. With **SAVE DOODLES TO** set to `RAM` nothing is kept |
 | Tapping the artwork feels delayed | With a hold option in **START DRAWING WITH**, the tap counts when you lift your finger; choose `BUTTON` for instant taps |
 | Doodles on the SD card are not found | The card must be inserted before the board starts; the drawings are in `/doodles` |
 | Drawing save or load fails | Read the pen-tools message and serial log; do not initialize existing storage unless you accept erasing saved drawings |
-| Colors look washed out | Try **DISPLAY GAMMA** first, then **CARD TONE**, brightness, and screen orientation |
-| Buttons respond at the wrong positions | Check board revision and touch calibration below |
-
-### Touch calibration
-
-The initial limits in `src/main.cpp` are approximate. If buttons respond at the wrong positions, calibrate `TOUCH_X_MIN`, `TOUCH_X_MAX`, `TOUCH_Y_MIN`, and `TOUCH_Y_MAX`. If the axes are swapped, adjust the conversion of `point.x` and `point.y` in `handleTouch()`.
+| **BOARDS NEARBY** stays at 0 | Sync must be on in both boards, both must be built with the same `-DSYNC_TABLE=` number, and they should be in the same room |
+| Boards are nearby but do not share a game | Every board has to tap **CONNECT** on the **LIFE SYNC** screen. **CONNECTED** counts only boards that did |
+| One edit disappeared after both boards were tapped | The newest edit wins; two edits in the same instant cannot both be kept. Edit on one board at a time |
+| A running game was replaced after connecting | A board that started a new match before connecting wins over the older game. To keep the old game, do not start a new match on the board that is joining |
 
 ## Code map
 
@@ -395,16 +369,18 @@ The firmware is one Arduino sketch plus a platform-independent game-state header
 
 | File | What lives there |
 | --- | --- |
-| [src/main.cpp](src/main.cpp) | All UI and device code (~6,300 lines): the 17 screens of `enum class Screen`, touch dispatch (`handleTableTouch()`, `handleLifeTouch()`), card geometry (`Geometry`), rendering (`drawTablePage()`, `drawArt()`, `drawSettings()`), brightness and gamma, the doodle engine, the 3D dice mesh, and microSD artwork |
+| [src/main.cpp](src/main.cpp) | All UI and device code (~6,300 lines): the 18 screens of `enum class Screen` (including the **LIFE SYNC** screen), touch dispatch (`handleTableTouch()`, `handleLifeTouch()`), card geometry (`Geometry`), rendering (`drawTablePage()`, `drawArt()`, `drawSettings()`), brightness, the doodle engine, the 3D dice mesh, and microSD artwork |
 | [src/table_state.h](src/table_state.h) | `namespace tabletop`: game rules with no Arduino dependency — `DeckBook` (eight decks plus **ALL TOKENS**), `Match` (life, per-commander damage, player counters, save validation and migration), `Seat` layout, and shared limits (`MAX_PLAYERS` 8, `LIFE_LIMIT` 9999, `DAMAGE_LIMIT` 999, `MAX_DICE` 20) |
+| [src/sync_core.h](src/sync_core.h) | `namespace tabletop`: the life sync protocol with no Arduino dependency: splits the `Match` into ESP-NOW chunks, reassembles it, decides which side wins, and counts nearby and connected boards |
+| [src/sync.h](src/sync.h) | The ESP-NOW radio link: turns the radio on and off, queues received packets for `loop()`, and exposes join, leave, and the board counts to the UI |
+| [src/drivers](src/drivers), [include/app_config.h](include/app_config.h) | ST77922 QSPI display and capacitive touch drivers, and the board's pins |
 | [src/token_types.h](src/token_types.h) | `Token`, colors, counter kinds, and the editable `CustomData` |
 | `src/tokens_generated.h`, `src/precons_generated.h` | Generated catalog: **455 tokens** and **198 precons**, tied together by a shared `CATALOG_ID`. Regenerate them; never edit by hand |
 | [tools/fetch_tokens.py](tools/fetch_tokens.py) | Catalog and artwork generator (Scryfall + MTGJSON) |
 | [tools/check_precon_coverage.py](tools/check_precon_coverage.py) | Independent precon coverage audit |
-| [tools/screenshot.py](tools/screenshot.py) | Serial screenshot and tap driver for the `shots` builds |
-| [tools/test_table_state.cpp](tools/test_table_state.cpp), [tools/test_fetch_tokens.py](tools/test_fetch_tokens.py) | Native C++ and Python unit tests |
+| [tools/test_table_state.cpp](tools/test_table_state.cpp), [tools/test_sync.cpp](tools/test_sync.cpp), [tools/test_fetch_tokens.py](tools/test_fetch_tokens.py) | Native C++ and Python unit tests |
 
-Read the most connected symbols first: `handleTableTouch()`, `Geometry`, `drawTablePage()`, `Screen`, and `Match`. A browsable map of these relationships (symbols, screens, and README concepts) can be generated locally with `graphify`: it writes `graphify-out/graph.html` (interactive) and `graphify-out/GRAPH_REPORT.md` (communities and hubs). That folder is a local artifact, not part of the repository.
+Read the most connected symbols first: `handleTableTouch()`, `Geometry`, `drawTablePage()`, `Screen`, `Match`, and `syncTick()`. A browsable map of these relationships (symbols, screens, and README concepts) can be generated locally with `graphify`: it writes `graphify-out/graph.html` (interactive) and `graphify-out/GRAPH_REPORT.md` (communities and hubs). That folder is a local artifact, not part of the repository.
 
 ## Token catalog
 
@@ -436,7 +412,7 @@ On other platforms, use `python -m pip install pillow` and `python tools/fetch_t
 | `--no-art` | Generate only the catalog and precon decks |
 | `--no-sd-art` | Generate catalog and embedded art, but skip the microSD folder |
 
-API data is cached in `tools/catalog_cache`; downloaded images are reused from `tools/art_cache`. Without Pillow, only the catalog is generated. The generator processes every page and fails explicitly if it cannot resolve a required entry. JPEG quality is lowered only as far as needed to fit embedded artwork in flash; SD quality stays at 90. Color/tone curves and panel gamma are not changed. Rebuild and upload after regenerating embedded art; replace the SD folder too if the catalog changed.
+API data is cached in `tools/catalog_cache`; downloaded images are reused from `tools/art_cache`. Without Pillow, only the catalog is generated. The generator processes every page and fails explicitly if it cannot resolve a required entry. JPEG quality is lowered only as far as needed to fit embedded artwork in flash; SD quality stays at 90. Color and tone curves are not changed. Rebuild and upload after regenerating embedded art; replace the SD folder too if the catalog changed.
 
 ### Adding an entry
 
@@ -456,7 +432,13 @@ g++ -std=c++11 -Wall -Wextra -Werror tools\test_table_state.cpp -o "%TEMP%\test_
 "%TEMP%\test_table_state.exe"
 ```
 
-These tests cover deck membership and wraparound, all eight players and both commanders, life adjustments and limits, the per-commander 21 threshold, player counters (lethal 10 poison, Monarch/Initiative, older saves without counters), save-layout validation, and die-face ranges/rejection.
+Life sync can be tested the same way. [tools/test_sync.cpp](tools/test_sync.cpp) connects several simulated boards, with and without packet loss:
+
+```console
+g++ -std=gnu++17 -Isrc tools/test_sync.cpp -o test_sync && ./test_sync
+```
+
+`test_table_state.cpp` covers deck membership and wraparound, all eight players and both commanders, life adjustments and limits, the per-commander 21 threshold, player counters (lethal 10 poison, Monarch/Initiative, older saves without counters), save-layout validation, and die-face ranges/rejection.
 
 Catalog-generator tests:
 
@@ -484,38 +466,20 @@ Results for the 2026-10-24 snapshot:
 
 </details>
 
-### Updating the screenshots
-
-The images in `docs/screenshots` are captured from a real board. The `shots` build adds serial commands that dump the screen and inject taps, and leaves out embedded artwork:
-
-```bat
-"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -e shots -t upload
-"%USERPROFILE%\.platformio\penv\Scripts\python.exe" tools\screenshot.py COM7 shot home tap 120 102 wait 800 shot token-card
-"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -e esp32dev -t upload
-```
-
-For the 3.5-inch board, use the `shots35` environment instead and reflash `cyd35` at the end. That build keeps embedded artwork, so the captures show the real cards:
-
-```bat
-"%USERPROFILE%\.platformio\penv\Scripts\pio.exe" run -e shots35 -t upload
-```
-
-Steps are `tap X Y`, `hold X Y MS`, `path X,Y X,Y ... end` (a drag), `wait MS`, and `shot NAME` (saves `docs/screenshots/NAME.png`). Coordinates are portrait screen pixels: **240x320** on the 2.8-inch build and **320x480** on the 3.5-inch one. The capture reads the display's memory, so the PNGs have the intended colors even though this panel runs with color inversion. On the 2.8-inch ILI9341 the readback arrives one byte late and `tools/screenshot.py` shifts the color channels back into place; the 3.5-inch ILI9488 reads back cleanly. Reflash `esp32dev` (or `cyd35`) afterward; the `shots` builds are for development only.
-
 ## Saves and firmware updates
 
 The generated file includes a `CATALOG_ID` and CRCs for list prefixes. If an expansion preserves all existing entries in the same order, quantities, selection, counters, names, and custom cards are preserved. Incompatible catalogs discard only token state, with a serial warning; `Custom` and settings remain preserved.
 
 `partitions.csv` keeps the offsets of the application and original NVS and reserves a 128 KiB `tokenstore` NVS for the expanded catalog. Firmware automatically migrates old saves without erasing the original NVS. Flash normally with PlatformIO to update the partition table as well; do not use `erase_flash` for this update.
 
-Table tools use a separate `table` namespace in `tokenstore`; they do not change the existing token-save format. Deck memberships survive compatible catalog extensions. If catalog entries are reordered incompatibly, deck names remain but memberships are cleared with a warning to avoid pointing at the wrong tokens.
+The life sync on/off switch is part of the saved settings. Whether a board is connected is not saved: boards start out not connected. Table tools use a separate `table` namespace in `tokenstore`; they do not change the existing token-save format. Deck memberships survive compatible catalog extensions. If catalog entries are reordered incompatibly, deck names remain but memberships are cleared with a warning to avoid pointing at the wrong tokens.
 
 With **SAVE DOODLES TO** set to `FLASH`, saved doodles are separate LittleFS files in the existing `spiffs` partition, not part of token NVS. Normal firmware upload preserves that partition; `uploadfs`, explicit drawing-storage initialization, or a full flash erase does not. With `SD CARD`, they are files in `/doodles` on the microSD, named by catalog prefix ID and position (`dXXXXXXXX-NNNN.bin`).
 
 ## Credits
 
-**Repository:** [jknpj/MTG-Table-Companion-ESP32-CYD](https://github.com/jknpj/MTG-Table-Companion-ESP32-CYD) (formerly *cyd-mtg-token-tracker*).
+This is a port to the ES3C35P of [MTG Table Companion by jknpj](https://github.com/jknpj/MTG-Table-Companion-ESP32-CYD), released under the GPL-3.0 license (see [LICENSE](LICENSE)). The ST77922 display and touch drivers come from [AndyGJorgensen's starter project](https://github.com/AndyGJorgensen/hosyond-esp32-s3-3.5-touchscreen-starter) (MIT license, see [LICENSE.drivers](LICENSE.drivers)).
 
-Catalog data and image references come from [Scryfall](https://scryfall.com/) and [MTGJSON](https://mtgjson.com/). The firmware uses [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI), [XPT2046_Touchscreen](https://github.com/PaulStoffregen/XPT2046_Touchscreen), and [JPEGDEC](https://github.com/bitbank2/JPEGDEC).
+Catalog data and image references come from [Scryfall](https://scryfall.com/) and [MTGJSON](https://mtgjson.com/). The firmware uses [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) for drawing and [JPEGDEC](https://github.com/bitbank2/JPEGDEC) for artwork.
 
 Magic: The Gathering and its card artwork belong to Wizards of the Coast and their respective rights holders. This is an unofficial fan project, not affiliated with or endorsed by Wizards of the Coast. Downloaded artwork is not distributed in this repository.

@@ -77,7 +77,7 @@ An offline Magic: The Gathering table companion for the **CYD ESP32-2432S028R** 
 
 1. Download or clone this repository and open the folder in VS Code.
 2. Plug in the board. If it is not on **COM7**, change `upload_port` and `monitor_port` in [platformio.ini](platformio.ini) to your board's port.
-3. Build and upload the matching target: -`esp32dev` for the 2.8-inch board or `cyd35`- for the 3.5-inch board. In VS Code, select the matching PlatformIO environment before clicking **Upload**.
+3. Build and upload the matching target: -- `esp32dev` for the 2.8-inch board or `cyd35` -- for the 3.5-inch board. In VS Code, select the matching PlatformIO environment before clicking **Upload**.
 
 That's it: the board restarts into the main menu. Prefer the command line? From the project folder:
 
